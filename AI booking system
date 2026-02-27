@@ -1,0 +1,272 @@
+# AI Seat Booking System –
+
+1. Project Overview
+
+This project demonstrates a **frontend-based AI/ML-inspired Seat Booking System** built using **HTML, CSS, and JavaScript**, without a backend.
+
+The system simulates **real-world booking platforms** (cinema, events, travel, e‑commerce demand systems) and showcases:
+
+* Persistent data storage
+* Batch-based analysis
+* Demand prediction
+* Recommendation engine
+* Dynamic pricing
+* Anomaly detection
+
+The goal is to demonstrate **AI/ML system thinking**, not just UI behavior.
+
+---
+
+## 2. Key Objectives
+
+* Save booking data **on every user action**
+* Perform **analysis after every 5 bookings**
+* Identify:
+
+  * Most booked (high-demand) rows
+  * Least booked (low-demand) rows
+* Generate **seat recommendations**
+* Apply **dynamic pricing** based on demand
+* Persist data across page reloads
+
+---
+
+## 3. System Architecture
+
+User Interaction Flow:
+
+1. User clicks a seat
+2. Seat booking is saved to persistent storage
+3. Row-level statistics are updated
+4. Every 5 bookings, batch analysis is triggered
+5. AI logic generates insights:
+
+   * Demand prediction
+   * Seat recommendation
+   * Price adjustment
+6. Report panel updates in real time
+
+This approach is known as:
+**Batch-based Online Learning (Rule-based ML)**
+
+---
+
+## 4. Data Persistence Layer
+
+### Storage Used
+
+* `localStorage` (Browser-based persistent storage)
+
+### Stored Data
+
+* `bookings`: Array of booked seat numbers
+* `rowStats`: Array storing booking count per row
+* `price`: Current dynamically calculated price
+
+### Why localStorage?
+
+* Data survives page refresh
+* Mimics backend persistence
+* Commonly used in prototypes and offline-first apps
+
+---
+
+## 5. Seat & Row Modeling
+
+* Total Seats: 100
+* Rows: 10
+* Seats per Row: 10
+
+| Row | Seat Range |
+| --- | ---------- |
+| 1   | 1–10       |
+| 2   | 11–20      |
+| 3   | 21–30      |
+| 4   | 31–40      |
+| 5   | 41–50      |
+| 6   | 51–60      |
+| 7   | 61–70      |
+| 8   | 71–80      |
+| 9   | 81–90      |
+| 10  | 91–100     |
+
+Row index is calculated as:
+
+`rowIndex = Math.floor((seatNumber - 1) / 10)`
+
+---
+
+## 6. Batch-Based Analysis Logic
+
+### Why Batch Analysis?
+
+* Avoids recalculating AI logic on every click
+* More realistic (similar to analytics pipelines)
+* Reduces unnecessary computation
+
+### Batch Rule
+
+* Analysis runs **after every 5 bookings**
+
+```js
+if (bookings.length % 5 === 0) {
+  runAnalysis();
+}
+```
+
+---
+
+## 7. Demand Prediction Model
+
+### Model Type
+
+* **Frequency-based heuristic classifier**
+
+### Features
+
+* Number of bookings per row
+
+### Logic
+
+* Row with maximum bookings → High demand
+* Row with minimum non-zero bookings → Low demand
+
+This allows **early prediction**, even with limited data (10–20 bookings).
+
+---
+
+## 8. Seat Recommendation Engine
+
+### Goal
+
+Suggest seats that users are most likely to book.
+
+### Recommendation Strategy
+
+* Select the **highest-demand row**
+* Recommend **center seats** of that row
+
+Example Output:
+
+> Recommended Seats: 24, 25, 26
+
+### Real-World Equivalent
+
+* Netflix recommendations
+* Amazon “Customers also bought”
+* Shopify upsell suggestions
+
+---
+
+## 9. Dynamic Pricing Model
+
+### Concept
+
+Price automatically adjusts based on demand intensity.
+
+### Rules
+
+* Base Price: ₹100
+* If demand > 1.5 × average → Price increases
+* If demand < 0.5 × average → Price decreases
+
+```js
+if (max > avg * 1.5) price += 20;
+if (min < avg * 0.5 && price > BASE_PRICE) price -= 10;
+```
+
+### Real-World Use Cases
+
+* Uber surge pricing
+* Airline tickets
+* Event and concert bookings
+
+---
+
+## 10. Anomaly Detection
+
+### Purpose
+
+Detect **unexpected booking spikes** that may indicate:
+
+* Sudden demand surge
+* Promotional effect
+* Bot or abnormal behavior
+
+### Logic
+
+```js
+if (rowBookings > avg * 2.5) {
+  anomalyDetected = true;
+}
+```
+
+### Output
+
+> ⚠️ Unusual booking spike detected in Row 21–30
+
+---
+
+## 11. Heatmap-Based Demand Visualization
+
+### Concept
+
+Demand intensity is visualized using colors:
+
+* 🟢 Low demand
+* 🟠 Medium demand
+* 🔴 High demand
+
+### Benefit
+
+* Instant visual understanding
+* No need to read numbers
+* Common in analytics dashboards
+
+---
+
+## 12. ML Concepts Demonstrated
+
+Although no external ML library is used, the system demonstrates:
+
+* Feature extraction
+* Online learning
+* Batch learning
+* Classification
+* Recommendation systems
+* Anomaly detection
+* Dynamic pricing models
+
+This is how **real ML systems start in production**.
+
+---
+
+## 13. Interview-Ready Explanation
+
+> I built a persistent AI-driven seat booking system using batch-based online learning, demand prediction, seat recommendation, anomaly detection, and dynamic pricing logic, all driven by real-time user interaction data.
+
+---
+
+## 14. Possible Enhancements (Future Scope)
+
+* Time-weighted learning (recent bookings have more impact)
+* Confidence score (% probability)
+* Booking cancellation with re-learning
+* Backend integration (Node.js / Firebase)
+* Conversion to Shopify product demand predictor
+
+---
+
+## 15. Conclusion
+
+This project is not just UI-based — it demonstrates **AI/ML system thinking**, making it suitable for:
+
+* Frontend developer portfolios
+* AI/ML concept demonstrations
+* Product engineering interviews
+* Startup MVP prototypes
+
+---
+
+**End of Document**
+

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Booking System (Persistent)</title>
+  <style>
+    .parent {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 20px;
+    }
+    .seat {
+      padding: 10px;
+      background: #eee;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .booked {
+      border: 3px solid gold;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      margin: 20px;
+      padding: 15px;
+      width: 450px;
+      border: 2px solid #333;
+      font-family: Arial;
+    }
+    .high { color: red; font-weight: bold; }
+    .low { color: green; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+
+<h2 style="margin-left:20px;">🤖 Persistent AI Booking System</h2>
+
+<div id="parent" class="parent"></div>
+
+<div class="panel">
+  <h3>📊 AI Report (Every 5 Bookings)</h3>
+  <p>Total Bookings: <span id="total">0</span></p>
+  <p>🔥 High Demand Row: <span id="highRow">--</span></p>
+  <p>🐢 Low Demand Row: <span id="lowRow">--</span></p>
+  <p>🎯 Recommended Seats: <span id="recommend">--</span></p>
+  <p>💰 Current Price: ₹<span id="price">100</span></p>
+</div>
+
+<script>
+  const parent = document.getElementById("parent");
+  const TOTAL_SEATS = 100;
+  const BASE_PRICE = 100;
+
+
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  let rowStats = JSON.parse(localStorage.getItem("rowStats")) || Array(10).fill(0);
+
+  let price = Number(localStorage.getItem("price")) || BASE_PRICE;
+
+  for (let i = 1; i <= TOTAL_SEATS; i++) {
+    const seat = document.createElement("div");
+    seat.className = "seat";
+    seat.textContent = i;
+    seat.dataset.seat = i;
+
+    if (bookings.includes(i)) seat.classList.add("booked");
+
+    parent.appendChild(seat);
+  }
+
+  updateUI();
+
+  parent.addEventListener("click", function (e) {
+    const seat = e.target.closest(".seat");
+    if (!seat || seat.classList.contains("booked")) return;
+
+    const seatNumber = Number(seat.dataset.seat);
+    seat.classList.add("booked");
+
+    bookings.push(seatNumber);
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+
+    const row = Math.floor((seatNumber - 1) / 10);
+    rowStats[row]++;
+    localStorage.setItem("rowStats", JSON.stringify(rowStats));
+
+    if (bookings.length % 5 === 0) {
+      runAnalysis();
+    }
+
+    updateUI();
+  });
+
+  function runAnalysis() {
+    const max = Math.max(...rowStats);
+    const min = Math.min(...rowStats.filter(v => v > 0));
+    const avg = bookings.length / 10;
+
+    const highRow = rowStats.indexOf(max);
+    const lowRow = rowStats.indexOf(min);
+
+    document.getElementById("highRow").textContent =
+      `${highRow * 10 + 1}-${highRow * 10 + 10}`;
+    document.getElementById("lowRow").textContent =
+      `${lowRow * 10 + 1}-${lowRow * 10 + 10}`;
+
+   
+    document.getElementById("recommend").textContent =
+      `${highRow * 10 + 4}, ${highRow * 10 + 5}, ${highRow * 10 + 6}`;
+
+
+    if (max > avg * 1.5) price += 20;
+    if (min < avg * 0.5 && price > BASE_PRICE) price -= 10;
+
+    localStorage.setItem("price", price);
+  }
+
+  function updateUI() {
+    document.getElementById("total").textContent = bookings.length;
+    document.getElementById("price").textContent = price;
+  }
+</script>
+
+</body>
+</html>
